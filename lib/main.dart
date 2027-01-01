@@ -34,6 +34,7 @@ import 'data/party/voice.dart' show Voice;
 import 'data/party/watch_party.dart' show WatchParty;
 import 'data/app_settings.dart';
 import 'data/net.dart' show EncryptedDns;
+import 'data/catalog/collections.dart' show Collections;
 import 'data/catalog/tmdb.dart' show MyList;
 import 'data/catalog/tmdb_key.dart' show TmdbKey;
 import 'data/downloads/downloads.dart';
@@ -43,6 +44,7 @@ import 'data/sources/torrents.dart' show Torrents;
 import 'data/music/music_library.dart' show MusicLibrary;
 import 'data/sources/debrid/debrid.dart' show Debrid;
 import 'data/sources/film_sources/febbox_account.dart' show FebBox;
+import 'data/sources/film_sources/virgil_account.dart' show Virgil;
 import 'data/playback/watch_progress.dart';
 import 'data/trackers/tracker_hub.dart';
 import 'package:flutter/foundation.dart';
@@ -203,6 +205,7 @@ Future<void> _prepare() async {
     LocalModelManager.instance.refresh(),
     Debrid.initialize(),
     FebBox.initialize(), // (its token, from the keychain: the FebBox source is asked with one)
+    Virgil.initialize(), // (its session, from the keychain: the Virgil source is asked with one)
     TmdbKey.initialize(), // (your own TMDB key, from the keychain: TMDB is asked with it)
     // Usenet: your providers and indexers (keychain), what releases did; no engine unless kept warm
     Usenet.initialize(),
@@ -242,6 +245,13 @@ Future<void> _prepare() async {
       apply: MyList.syncApply,
       changes: MyList.items,
       timeOf: (d) => (d['a'] as num?)?.toInt(),
+    ),
+     SyncSource(
+      kind: 'collections',
+      snapshot: Collections.syncSnapshot,
+      apply: Collections.syncApply,
+      changes: Collections.list,
+      timeOf: (d) => (d['updated'] as num?)?.toInt(),
     ),
     SyncSource(
       kind: 'settings',
@@ -436,7 +446,10 @@ class VyseApp extends StatelessWidget {
                   ),
                 );
                 // themed looks (Christmas, Heaven, Hell, Cyberpunk, Aurora): a moving backdrop over everything, not on a TV
-                return ChristmasBackdrop(theme: AppSettings.themeId.value, enabled: fxThemeIds.contains(AppSettings.themeId.value) && !tvLook, child: app);
+                return GlassBehind(
+                  enabled: AppSettings.themeId.value == 'glass' && !tvLook,
+                  child: ChristmasBackdrop(theme: AppSettings.themeId.value, enabled: fxThemeIds.contains(AppSettings.themeId.value) && !tvLook, child: app),
+                );
               },
             ),
           ),

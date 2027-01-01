@@ -38,6 +38,7 @@ const appThemes = [
   AppTheme('hell', 'Hell', 'Flames and rising embers', Color(0xFFFF4A1C)),
   AppTheme('cyberpunk', 'Cyberpunk', 'Neon city and rain', Color(0xFFFF2BD6)),
   AppTheme('aurora', 'Aurora', 'Northern lights', Color(0xFF3DFFB5)),
+  AppTheme('glass', 'Glass UI', 'Frosted glass over soft moving colour, everywhere', Color(0xFF7CC8FF)),
 ];
 
 /// A saved preference you can listen to.

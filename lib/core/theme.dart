@@ -119,6 +119,10 @@ Duration tooltipWait([Duration pointer = const Duration(milliseconds: 500)]) => 
 /// others keep their own. VyseTV's own look keeps Inter ([_classicTheme]).
 String? get appFont => defaultTargetPlatform == TargetPlatform.windows ? 'Segoe UI' : null;
 
+/// A see-through surface colour (Glass UI) laid over the dark page, so dialogs, sheets and menus
+/// stay readable; opaque colours are left as they are.
+Color solidOver(Color c) => c.a < 1 ? Color.alphaBlend(c, const Color(0xFF0C1225)) : c;
+
 /// The colour scheme for [brightness]. VyseTV's own style ([glowScheme]): deep navy, the theme
 /// picked in Settings > Appearance in the accents. Solid: the theme seeds every colour, and the
 /// default theme follows [system] (Material You, or Windows' accent) where there is one, the
@@ -278,15 +282,15 @@ ThemeData buildVyseTheme({Brightness brightness = Brightness.dark, ColorScheme? 
     textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(shape: pill)),
     chipTheme: ChipThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
     dialogTheme: DialogThemeData(
-      backgroundColor: s.surfaceContainerHigh,
+      backgroundColor: solidOver(s.surfaceContainerHigh),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: s.surfaceContainerLow,
+      backgroundColor: solidOver(s.surfaceContainerLow),
       showDragHandle: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
     ),
-    popupMenuTheme: PopupMenuThemeData(color: s.surfaceContainer, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4))),
+    popupMenuTheme: PopupMenuThemeData(color: solidOver(s.surfaceContainer), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4))),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
     navigationBarTheme: NavigationBarThemeData(backgroundColor: s.surfaceContainer, indicatorColor: s.secondaryContainer, height: 80),
     navigationRailTheme: NavigationRailThemeData(backgroundColor: s.surface, indicatorColor: s.secondaryContainer),
@@ -316,10 +320,14 @@ ThemeData _classicTheme(ColorScheme s) {
   );
   return base.copyWith(
     textTheme: base.textTheme.apply(bodyColor: s.onSurface, displayColor: s.onSurface),
+    // (a see-through scheme, Glass UI: these three would let the page show through the text)
+    dialogTheme: DialogThemeData(backgroundColor: solidOver(s.surfaceContainerHigh)),
+    bottomSheetTheme: BottomSheetThemeData(backgroundColor: solidOver(s.surfaceContainerLow)),
+    popupMenuTheme: PopupMenuThemeData(color: solidOver(s.surfaceContainer)),
     tooltipTheme: TooltipThemeData(
       waitDuration: tooltipWait(),
       decoration: BoxDecoration(
-        color: s.surfaceContainerHigh,
+        color: solidOver(s.surfaceContainerHigh),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: s.onSurface.withValues(alpha: .08)),
       ),
@@ -413,4 +421,41 @@ class VyseScrollBehavior extends MaterialScrollBehavior {
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) =>
       const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
+}
+
+/// Full-screen ambient glass backdrop for the Glass UI theme.
+class GlassBehind extends StatelessWidget {
+  const GlassBehind({
+    super.key,
+    required this.enabled,
+    required this.child,
+  });
+
+  final bool enabled;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!enabled) return child;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment(-0.8, -0.9),
+              radius: 1.5,
+              colors: [
+                Color(0xFF163C60),
+                Color(0xFF101D35),
+                Color(0xFF080B14),
+              ],
+            ),
+          ),
+        ),
+        child,
+      ],
+    );
+  }
 }
